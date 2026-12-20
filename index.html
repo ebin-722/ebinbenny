@@ -167,6 +167,9 @@
   input:focus,select:focus,textarea:focus{border-color:var(--orange)}
   textarea{min-height:120px;resize:vertical}
   form .send{grid-column:1/-1;justify-self:center;border:0;cursor:pointer;font:inherit;margin-top:8px}
+  form .send:disabled{opacity:.6;cursor:wait}
+  .status{grid-column:1/-1;text-align:center;font-size:.95rem;font-weight:600;min-height:1.4em}
+  .status.ok{color:#5be08a}.status.err{color:#ff8a7a}.status a{color:var(--amber)}
   footer{display:flex;justify-content:space-between;padding:40px 0;color:var(--muted);font-size:.85rem}
 
   /* ====== VIDEO MODAL ====== */
@@ -403,7 +406,9 @@
           <select name="type"><option>Feature Film</option><option>Short Film</option><option>Web Series</option><option>Commercial / Ad</option><option>Stage / Theatre</option><option>Other</option></select>
         </label>
         <label class="full">Message<textarea name="msg" placeholder="Tell Ebin about the project, role and dates" required></textarea></label>
+        <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
         <button class="pill orange send" type="submit">Send Inquiry <i>→</i></button>
+        <p class="status" id="status" role="status"></p>
       </form>
     </div>
   </div>
@@ -458,11 +463,24 @@
   // copy contact details
   document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(b.dataset.copy);const s=b.querySelector('small'),o=s.textContent;s.textContent='Copied!';setTimeout(()=>s.textContent=o,1200)});
 
-  // form opens the visitor's mail app (EDIT the address in the Contact section above)
-  document.getElementById('form').onsubmit=e=>{
-    e.preventDefault();const f=new FormData(e.target),to=document.querySelector('[data-copy*="@"]').dataset.copy;
-    const body=`Name / Production: ${f.get('name')}\nEmail: ${f.get('email')}\nProject: ${f.get('type')}\n\n${f.get('msg')}`;
-    location.href=`mailto:${to}?subject=${encodeURIComponent('Casting inquiry — '+f.get('type'))}&body=${encodeURIComponent(body)}`;
+  // form: sends the inquiry by email through FormSubmit (EDIT the address in the Contact section above)
+  const form=document.getElementById('form'), status=document.getElementById('status'), sendBtn=form.querySelector('.send');
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const f=new FormData(form), to=document.querySelector('[data-copy*="@"]').dataset.copy;
+    if(f.get('_honey')) return;
+    sendBtn.disabled=true; sendBtn.firstChild.textContent='Sending… '; status.textContent=''; status.className='status';
+    try{
+      const r=await fetch(`https://formsubmit.co/ajax/${to}`,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify({name:f.get('name'),email:f.get('email'),project_type:f.get('type'),message:f.get('msg'),
+          _subject:`Casting inquiry — ${f.get('type')} — ${f.get('name')}`,_replyto:f.get('email'),_template:'table'})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||String(j.success)==='false') throw new Error(j.message||'failed');
+      status.textContent='Thank you! Your inquiry has been sent. Ebin will get back to you soon.'; status.classList.add('ok'); form.reset();
+    }catch(err){
+      status.innerHTML=`Couldn't send right now. Please email <a href="mailto:${to}">${to}</a> directly.`; status.classList.add('err');
+    }
+    sendBtn.disabled=false; sendBtn.firstChild.textContent='Send Inquiry ';
   };
 </script>
 </body>
