@@ -55,7 +55,8 @@
   .hero{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 50px;overflow:hidden;
     background:radial-gradient(120% 90% at 80% 20%,#ff5a1f 0%,#e5331f 35%,#7d1210 65%,#120506 100%)}
   .hero-shot{position:absolute;right:4%;bottom:0;height:96%;aspect-ratio:3/4;overflow:hidden;mix-blend-mode:multiply;
-    -webkit-mask-image:linear-gradient(to top,transparent 0%,#000 30%);mask-image:linear-gradient(to top,transparent 0%,#000 30%)}
+    -webkit-mask-image:linear-gradient(to top,transparent 0%,#000 30%),linear-gradient(to right,transparent 0%,#000 22%,#000 88%,transparent 100%);
+    -webkit-mask-composite:source-in;mask-image:linear-gradient(to top,transparent 0%,#000 30%),linear-gradient(to right,transparent 0%,#000 22%,#000 88%,transparent 100%);mask-composite:intersect}
   .hero-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.15);
     opacity:0;animation:kb 18s infinite}
   .hero-shot img:nth-child(2){animation-delay:6s}
@@ -93,6 +94,7 @@
   /* ====== SHOWREEL ====== */
   .player{position:relative;margin-top:34px;border-radius:var(--radius);overflow:hidden;aspect-ratio:16/8;background:#000;cursor:pointer;
     box-shadow:0 40px 90px -30px rgba(229,51,31,.45)}
+  .player video.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.8)}
   .player .reel{position:absolute;inset:0}
   .player .reel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:reel 16s infinite}
   .player .reel img:nth-child(2){animation-delay:4s}
@@ -108,18 +110,29 @@
   .player .cap{position:absolute;left:24px;bottom:13%;z-index:3;font-weight:700;font-size:.9rem;text-shadow:0 2px 10px #000}
   .player .tc{position:absolute;right:24px;bottom:13%;z-index:3;font:600 .8rem ui-monospace,monospace;opacity:.85}
   .credits{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:26px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .3s,border-color .3s}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .3s,border-color .3s;display:flex;flex-direction:column}
+  .card .meta{flex:1;display:flex;flex-direction:column}
+  .card .meta small{display:block;min-height:3.1em;line-height:1.55}
+  .card details{margin-top:auto!important}
+  .card .role{margin-bottom:12px}
+  .card .as{position:absolute;left:12px;bottom:12px;background:rgba(10,10,12,.78);backdrop-filter:blur(6px);color:#fff;font-size:.75rem;font-weight:800;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.15)}
+  .card .as b{color:var(--amber)}
+  .more-title{margin:60px 0 0;font-size:1.3rem;font-weight:800}
+  @media (max-width:1100px) and (min-width:901px){.more{grid-template-columns:repeat(2,1fr)}}
+  .more{grid-template-columns:repeat(4,1fr)}
+  .more .card .thumb{aspect-ratio:16/9}
+  .more .card .meta small{min-height:0}
   .card:hover{transform:translateY(-6px);border-color:#3a3a46}
   .card .thumb{position:relative;aspect-ratio:16/9;overflow:hidden}
   .card .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
   .card:hover .thumb img{transform:scale(1.07)}
   .card .badge{position:absolute;right:12px;bottom:12px;background:var(--red);color:#fff;font-size:.75rem;font-weight:800;padding:5px 12px;border-radius:999px}
-  .card .meta{padding:16px 18px 20px}
+  .card .meta{padding:18px 20px 20px}
   .card h4{font-size:1.05rem;font-weight:800}
   .card small{color:var(--muted)}
   .card .role{margin-top:12px;font-size:.92rem;font-weight:700}
   .card .role b{display:block;color:var(--amber);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
-  .card details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;cursor:default}
+  .card details{border-top:1px solid var(--line);padding-top:12px;cursor:default}
   .card summary{cursor:pointer;font-size:.85rem;font-weight:700;color:var(--text);list-style:none;display:flex;justify-content:space-between}
   .card summary::-webkit-details-marker{display:none}
   .card summary::after{content:"+";color:var(--red);font-size:1.1rem;line-height:1}
@@ -127,7 +140,7 @@
   .cr{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:10px;font-size:.8rem}
   .cr dt{color:var(--muted)}
   .cr dd strong{color:var(--amber)}
-  .credits{align-items:start}
+  .credits{align-items:stretch}
 
   /* ====== LOOKBOOK ====== */
   .look{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
@@ -199,6 +212,8 @@
     .tag{justify-self:start}
     .hero-shot{right:-10%;height:70%;opacity:.8}
     .credits,.look,.info{grid-template-columns:1fr}
+    .credits.more{grid-template-columns:1fr 1fr}
+    .card .meta small{min-height:0}
     .tile.glow{display:none}
     form{grid-template-columns:1fr}
     section{padding:80px 0}
@@ -270,22 +285,17 @@
     </div>
 
     <!-- EDIT HERE: put the showreel link in data-video (YouTube link, or a video file such as assets/showreel.mp4) -->
-    <div class="player rv" data-video="https://youtu.be/aoGZpQ26ASM" data-title="Kalarikkal Biju" data-poster="assets/kalarikkal-biju.jpg">
-      <div class="reel">
-        <img src="assets/kalarikkal-biju.jpg" alt="">
-        <img src="assets/raga-of-revenge.jpg" alt="">
-        <img src="assets/short-film.jpg" alt="">
-        <img src="assets/headshot-front.jpg" alt="" style="object-position:center 25%">
-      </div>
-      <button class="play" aria-label="Play showreel"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></button>
-      <div class="cap">Showreel · Film, Stage &amp; Ads</div>
+    <div class="player rv" data-video="assets/showreel.mp4" data-title="Ebin Benny Showreel" data-poster="assets/showreel-poster.jpg">
+      <video class="bg" src="assets/showreel.mp4" poster="assets/showreel-poster.jpg" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video>
+      <button class="play" aria-label="Play showreel with sound"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></button>
+      <div class="cap">Showreel 2026 · Kalarikkal Biju · Our Raga of Revenge · Raid Redemption · Its Dignito · Abhyasam</div>
       <div class="tc" id="tc">00:00:00:00</div>
     </div>
 
     <div class="credits">
       <!-- EDIT HERE: one card per project; put the trailer/film link in data-video -->
       <article class="card rv" data-video="https://youtu.be/aoGZpQ26ASM" data-title="Kalarikkal Biju" data-poster="assets/kalarikkal-biju.jpg">
-        <div class="thumb"><img src="assets/kalarikkal-biju.jpg" alt="Kalarikkal Biju poster"><span class="badge">▶ YouTube</span></div>
+        <div class="thumb"><img src="assets/kalarikkal-biju.jpg" alt="Kalarikkal Biju poster"><span class="as">as <b>Vishnu</b></span><span class="badge">▶ YouTube</span></div>
         <div class="meta"><h4>Kalarikkal Biju</h4><small>Malayalam Film · R2D Films · Written &amp; directed by Grigar Alias</small>
           <!-- EDIT HERE: Ebin's character name -->
           <p class="role"><b>Ebin's role</b>Vishnu</p>
@@ -307,7 +317,7 @@
         </div>
       </article>
       <article class="card rv" data-video="https://www.instagram.com/reel/DY9GjMdoOfM/" data-title="Our Raga of Revenge" data-poster="assets/raga-of-revenge.jpg">
-        <div class="thumb"><img src="assets/raga-of-revenge.jpg" alt="Our Raga of Revenge title card"><span class="badge">▶ Reel</span></div>
+        <div class="thumb"><img src="assets/raga-of-revenge.jpg" alt="Our Raga of Revenge title card"><span class="as">as <b>The Villain</b></span><span class="badge">▶ Reel</span></div>
         <div class="meta"><h4>Our Raga of Revenge</h4><small>Action Reel · Directed by Abhay Das · 2026</small>
           <!-- EDIT HERE: Ebin's character name -->
           <p class="role"><b>Ebin's role</b>The Villain</p>
@@ -325,8 +335,8 @@
           </details>
         </div>
       </article>
-      <article class="card rv" data-video="https://www.instagram.com/reel/DhE-7UTRxFg/" data-title="32 Stories Dental Studio" data-poster="assets/short-film.jpg">
-        <div class="thumb"><img src="assets/short-film.jpg" alt="Still from the 32 Stories Dental Studio ad"><span class="badge">▶ Reel</span></div>
+      <article class="card rv" data-video="https://www.instagram.com/reel/DhE-7UTRxFg/" data-title="32 Stories Dental Studio" data-poster="assets/dental-ad.jpg">
+        <div class="thumb"><img src="assets/dental-ad.jpg" alt="Ebin Benny with the female lead in the 32 Stories Dental Studio ad" style="object-position:center 35%"><span class="as">as <b>The Ex-Boyfriend</b></span><span class="badge">▶ Reel</span></div>
         <div class="meta"><h4>32 Stories Dental Studio</h4><small>Ad Film · "The Unexpected Reunion" · 2026</small>
           <!-- EDIT HERE: Ebin's character name -->
           <p class="role"><b>Ebin's role</b>The Ex-Boyfriend</p>
@@ -340,6 +350,31 @@
             </dl>
           </details>
         </div>
+      </article>
+    </div>
+
+    <h3 class="more-title rv">More Work · Action Shorts &amp; Promos</h3>
+    <div class="credits more">
+      <!-- EDIT HERE: more projects; put the Instagram link in data-video -->
+      <article class="card rv" data-video="https://www.instagram.com/reel/DHOF_zfz7gO/" data-title="Raid Redemption">
+        <div class="thumb"><img src="assets/raid-redemption.jpg" alt="Ebin Benny in Raid Redemption"><span class="badge">▶ Reel</span></div>
+        <div class="meta"><h4>Raid Redemption</h4><small>Action short · Raid-inspired corridor fight · by @jzzt1y</small>
+          <p class="role"><b>Ebin's role</b>Lead · Fight sequence</p></div>
+      </article>
+      <article class="card rv" data-video="https://www.instagram.com/reel/DdqXjlyTy30/" data-title="Its Dignito">
+        <div class="thumb"><img src="assets/its-dignito.jpg" alt="Ebin Benny in Its Dignito"><span class="badge">▶ Reel</span></div>
+        <div class="meta"><h4>Its Dignito</h4><small>College fest promo · Action · A film by Abeal &amp; Justin</small>
+          <p class="role"><b>Ebin's role</b>Actor · Lift fight</p></div>
+      </article>
+      <article class="card rv" data-video="https://www.instagram.com/reel/DSkeSlAkzNk/" data-title="Abhyasam Part 1">
+        <div class="thumb"><img src="assets/abhyasam-1.jpg" alt="Ebin Benny in Abhyasam Part 1"><span class="badge">▶ Reel</span></div>
+        <div class="meta"><h4>Abhyasam · Part 1</h4><small>Fun fight friendship series · A film by Abeal &amp; Justin</small>
+          <p class="role"><b>Ebin's role</b>Actor</p></div>
+      </article>
+      <article class="card rv" data-video="https://www.instagram.com/reel/DTSbfJQE0_J/" data-title="Abhyasam Part 2">
+        <div class="thumb"><img src="assets/abhyasam-2.jpg" alt="Ebin Benny in Abhyasam Part 2"><span class="badge">▶ Reel</span></div>
+        <div class="meta"><h4>Abhyasam · Part 2</h4><small>Fun fight friendship series · A film by Abeal &amp; Justin</small>
+          <p class="role"><b>Ebin's role</b>Actor · Fight sequence</p></div>
       </article>
     </div>
   </div>
